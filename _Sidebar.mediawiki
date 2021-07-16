@@ -4,7 +4,22 @@
 * [[Terminology | Terminology]]
 
 '''Options'''
-** [[Setting-up-rules | Setting up rules]]
+* [[Setup-options | Setup options and basic tuning]
+* [[Context-propagation-definitions | Context propagation Definitions]]
+* [[Setting-up-rules | Setting up rules]]
 
 '''Enforcement objects'''
-** [[Creating-enforcement-objects | Creating enforcement objects]]
+* [[Creating-enforcement-objects | Creating enforcement objects]]
+* [[Dynamic-rate-limiting | Dynamic rate limiting]]
+* [[Noop | Noop]]
+
+'''Interfaces'''
+* [[Main-interface | PAIO instance interface]]
+* [[POSIX-interface | POSIX interface]]
+
+'''Integrating PAIO'''
+* [[RocksDB-integration | RocksDB integration]]
+* [[TensorFlow-integration | TensorFlow integration]]
+
+'''Control Plane'''
+* [[Control-plane | Control plane integration]]
