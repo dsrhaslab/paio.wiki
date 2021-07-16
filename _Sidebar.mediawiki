@@ -2,7 +2,9 @@
 * [[Home | PAIO Wiki]]
 * [[PAIO-Overview | Overview]]
 * [[Terminology | Terminology]]
-* '''Options'''
+
+'''Options'''
 ** [[Setting-up-rules | Setting up rules]]
-* '''Enforcement objects'''
-** [[Creating-enforcement-objects | Creating enforcement objects]
+
+'''Enforcement objects'''
+** [[Creating-enforcement-objects | Creating enforcement objects]]
