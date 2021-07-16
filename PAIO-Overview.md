@@ -1,5 +1,12 @@
 ### 1. Introduction
 
+PAIO is a general-purpose Software-Defined Storage (SDS) framework that enables system designers to build custom-made data plane stages.
+It is a C++ library that can be used to orchestrate how I/O requests flow across different layers of the I/O stack.
+For example, perform I/O scheduling, rate limiting, encryption, compression, caching, and more.
+
+Rather than implementing layer-specific and isolated I/O optimizations at the internals of each system, PAIO follows a different approach by decoupling these optimizations into two planes of functionality - control and data.
+At the data plane (PAIO), users implement custom I/O logic to apply over requests to meet a given objective. Such logic can be simple data transformations such as encryption and compression, to more complex mechanisms such as token-buckets, I/O schedulers, and load balancers.
+At the control plane, users define how requests should be handled and which I/O mechanisms to apply through policies.
 
 ### 2. High-level architecture
 
@@ -14,8 +21,8 @@ To orchestrate these, stages are embedded within layers to intercept requests an
 PAIO is organized in four main components.
 
 **Instance interface.**
-An instance interface bridges the targeted layer (App3) and the data plane stage. 
-It intercepts all requests that are destined to the next layer (App3 to File System) and generates a per-request context object that contains all request’s classifiers. 
+An instance interface bridges the targeted layer and the data plane stage. 
+It intercepts all requests that are destined to the next layer and generates a per-request context object that contains all request’s classifiers. 
 Both request and context object are then submitted to the data plane stage.
 
 **Differentiation module.**
@@ -24,8 +31,8 @@ Requests can be differentiated at different levels of granularity, being then di
 
 **Enforcement module.**
 An enforcement module is responsible for enforcing policies over requests and is organized with several channels and enforcement objects.
-Foreach request, the channel selects the enforcement object to employ its I/O mechanism. 
-After being enforced, requests are returned to the original data path and submitted to the next I/O layer (File System).
+For each request, the channel selects the enforcement object to employ its I/O mechanism. 
+After being enforced, requests are returned to the original data path and submitted to the next I/O layer.
 
 **Control interface.**
 PAIO exposes a control interface that allows the SDS control plane to orchestrate the stage lifecycle, such as creating channels and enforcement objects, propagating new enforcement rules, and collecting I/O statistics. 
@@ -38,5 +45,32 @@ It communicates with the data plane through PAIO's control interface to: submit 
 
 ### 3. Integration with layers
 
+Communication between a layer and a stage is made through the `PaioInstance` interface, that establishes the connection between workflows and PAIO's internal mechanisms. 
+It provides an `enforce` call that intercepts requests from the layer and forwards them, along the associated `context object`, to the stage. 
+To select where requests should be intercepted, system designers need to instrument the layer's critical path that invokes the next layer's calls. 
+For example, to orchestrate POSIX read operations of a given application, they need to be intercepted before being submitted to the file system. 
+Here, the `context object` is generated and submitted alongside the request to the PAIO stage through `enforce`. 
+After enforcing the request, the original data path execution is resumed.
+
+```cpp
+// Constructors
+PaioInstance ();
+PaioInstance (std::shared_ptr<PaioStage> paio_stage_ptr);
+PaioInstance (std::shared_ptr<PaioStage> paio_stage_ptr, const long& workflow_id);
+PaioInstance (std::shared_ptr<PaioStage> paio_stage_ptr, const long& workflow_id, const int& operation_type, const int& operation_context);
+~PaioInstance ();
+
+// method for creating Context objects
+Context build_context_object (const long& workflow_id, const int& operation_type, const int& operation_context, const uint64_t& operation_size, const int& total_operations);
+
+// methods for enforcing requests
+void enforce_request (const Context& context, Result& result);
+void enforce_request (const Context& context, const void* buffer, const ssize_t& size, Result& result);
+```
+
+<!--
+* context propagation
+* interfaces that PAIO provides
+-->
 
 ### 4. Test
