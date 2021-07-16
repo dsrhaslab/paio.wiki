@@ -7,7 +7,9 @@ PAIO's high-level architecture consists of data planes stages and an external co
 Its design targets the workflows of any given point of the I/O stack. 
 To orchestrate these, stages are embedded within layers to intercept requests and enforce user-defined policies.
 
-![](https://rgmacedo.github.io/files/2021/arxiv21-paio/figures/paio-design.svg)
+<p align="center">
+  <img src="https://rgmacedo.github.io/files/2021/arxiv21-paio/figures/paio-design.svg" />
+</p>
 
 PAIO is organized in four main components.
 
