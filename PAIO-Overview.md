@@ -46,7 +46,7 @@ It communicates with the data plane through PAIO's control interface to: submit 
 ### 3. Integration with layers
 
 Communication between a layer and a stage is made through the `PaioInstance` interface, that establishes the connection between workflows and PAIO's internal mechanisms. 
-It provides an `enforce` call that intercepts requests from the layer and forwards them, along the associated `context object`, to the stage. 
+It provides several types of constructors, an `enforce_request` call that intercepts requests from the layer and forwards them, along the associated `context object`, to the stage, and a `build_context`call, that enables building `context` objects.
 To select where requests should be intercepted, system designers need to instrument the layer's critical path that invokes the next layer's calls. 
 For example, to orchestrate POSIX read operations of a given application, they need to be intercepted before being submitted to the file system. 
 Here, the `context object` is generated and submitted alongside the request to the PAIO stage through `enforce`. 
@@ -68,9 +68,96 @@ void enforce_request (const Context& context, Result& result);
 void enforce_request (const Context& context, const void* buffer, const ssize_t& size, Result& result);
 ```
 
-<!--
-* context propagation
-* interfaces that PAIO provides
--->
+#### Instance interfaces
+PAIO implements several interfaces to ease the integration with different I/O layers.
+Currently, it provides:
+* `PaioInstance` provides the main interface for integrating PAIO in an I/O layer.
+* `PosixInstance` provides a PAIO-enabled POSIX interface. For each POSIX call, it provides two variations: the original POSIX header, where the `context object` and the `enforce_request` call are made transparently; and a PAIO-POSIX header that extends the original header by introducing `const Context&` as an additional argument, which defines the `context object` to be used.
+* `KvsInstance` provides a PAIO-enabled Key-Value Store interface. Similarly to `PosixInterface`, for each KVS call, it provides two variations: the original KVS header and the PAIO-KVS one.
 
-### 4. Test
+
+#### Integrating PAIO in a layer
+
+```cpp
+PaioStage ();
+PaioStage (int channels, const std::String& stage_identifier);
+PaioStage (int channels, const std::string& stage_identifier, const std::string& housekeeping_rules, const std::string& differentiation_rules, const std::string& enforcement_rules); 
+PaioStage (int channel, const std::string& stage_identifier, const CommunicationType& connection_type, const std::string& address, const int& port);
+~PaioStage ();
+```
+
+#### Example of a PAIO integration
+<b>1. Creating main objects</b>
+```cpp
+// create a PAIO data plane stage
+std::shared_ptr<paio::PaioStage> stage { std::make_shared<paio::PaioStage> (channels, "example-paio-stage") };
+// create the PosixInstance object
+paio::PosixLayer posix_instance (stage);
+// or create a simple PaioInstance object
+paio::PaioInstance paio_instance (stage);
+```
+
+<b>2. Building context object</b>
+```cpp
+// create object through the PosixInstance interface
+Context context_obj = 
+        posix_instance.build_context_object (
+                workflow_id, 
+                static_cast<int> (PAIO_GENERAL::foreground), 
+                static_cast<int> (PAIO_GENERAL::high_priority),
+                static_cast<uint64_t> (operation_size),
+                1
+        );
+
+// or simply create through the Context constructor
+Context context_obj { 
+        workflow_id, 
+        static_cast<int> (PAIO_GENERAL::foreground), 
+        static_cast<int> (PAIO_GENERAL::high_priority),
+        static_cast<uint64_t> (operation_size),
+        1 
+};
+```
+
+<b>3a. Enforce requests through PaioInstance :: Enforcing without I/O content</b>
+
+Depending on the I/O mechanism to be employed over I/O requests ...
+
+```cpp
+// create Result object
+Result result_obj {};
+
+// use this call if the actual content is not needed
+paio_instance.enforce_request (context_obj, result_obj);
+
+ssize_t bytes_written = ::write (fd, buffer, buffer_size);
+```
+
+<b>3b. Enforce requests through PaioInstance :: Enforcing with I/O content</b>
+
+```cpp
+// create Result object
+Result result_obj {};
+
+// use this call if the enforcement will change the original I/O (encryption, compression, caching)
+paio_instance.enforce_request (context_obj, buffer, size, result_obj);
+
+ssize_t bytes_written = 0;
+if (result_obj.get_result_status () == ResultStatus::success) {
+    bytes_written = ::write (fd, result_obj.get_content (), result_obj.get_content_size ());
+} else {
+    bytes_written = ::write (fd, buffer, size); 
+}
+```
+
+<b>3c. Enforce requests through the PosixLayer</b>
+
+```cpp
+// ssize_t bytes_written = ::write (fd, buffer, size); 
+
+// enforce request through the regular POSIX write call
+ssize_t bytes_written = posix_instance.write (fd, buffer, size);
+
+// enforce request through the PAIO-based write call
+ssize_t bytes_written = posix_instance.write (fd, buffer, size, context_obj);
+```
