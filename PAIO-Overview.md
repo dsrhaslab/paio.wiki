@@ -72,11 +72,15 @@ void enforce_request (const Context& context, const void* buffer, const ssize_t&
 PAIO implements several interfaces to ease the integration with different I/O layers.
 Currently, it provides:
 * `PaioInstance` provides the main interface for integrating PAIO in an I/O layer.
-* `PosixInstance` provides a PAIO-enabled POSIX interface. For each POSIX call, it provides two variations: the original POSIX header, where the `context object` and the `enforce_request` call are made transparently; and a PAIO-POSIX header that extends the original header by introducing `const Context&` as an additional argument, which defines the `context object` to be used.
-* `KvsInstance` provides a PAIO-enabled Key-Value Store interface. Similarly to `PosixInterface`, for each KVS call, it provides two variations: the original KVS header and the PAIO-KVS one.
+* `PosixLayer` provides a PAIO-enabled POSIX interface. For each POSIX call, it provides two variations: the original POSIX header, where the `context object` and the `enforce_request` call are made transparently; and a PAIO-POSIX header that extends the original header by introducing `const Context&` as an additional argument, which defines the `context object` to be used.
+* `KvsLayer` provides a PAIO-enabled Key-Value Store interface. Similarly to `PosixInterface`, for each KVS call, it provides two variations: the original KVS header and the PAIO-KVS one.
 
 
 #### Integrating PAIO in a layer
+
+PAIO is built as a C++ library to be easily embedded in existing I/O layers, including key-value stores (*e.g.*, RocksDB, LevelDB, Deep Learning frameworks (*e.g.*, TensorFlow), file systems (*e.g.*, HDFS, QFS), and more.
+To integrate PAIO in a layer, we first need to create a PAIO data plane stage (`PaioStage`) and an interface (`PaioInstance`, `PosixLayer`, `KvsLayer`) to establish the communication between the data plane stage and the layer itself.
+After that, for each I/O request, we only need to build the `context object` and submit it to the respective instance interface to be enforced.
 
 ```cpp
 PaioStage ();
@@ -88,20 +92,27 @@ PaioStage (int channel, const std::string& stage_identifier, const Communication
 
 #### Example of a PAIO integration
 <b>1. Creating main objects</b>
+
+First, we need to create a data plane stage, which contains all I/O mechanisms and rules to orchestrate the I/O requests, and an instance interface, that will intercept and forward the I/O requests to the PAIO stage.
+Both objects need to be created inside the target layer.
+
 ```cpp
 // create a PAIO data plane stage
 std::shared_ptr<paio::PaioStage> stage { std::make_shared<paio::PaioStage> (channels, "example-paio-stage") };
-// create the PosixInstance object
+// create the PosixLayer object
 paio::PosixLayer posix_instance (stage);
 // or create a simple PaioInstance object
 paio::PaioInstance paio_instance (stage);
 ```
 
 <b>2. Building context object</b>
+
+Second, for each request we need to build a `context object`, which will define the classifiers that characterize the I/O requests, namely the workflow-id, the request type and context, the request size, and the total number of operations.
+
 ```cpp
-// create object through the PosixInstance interface
+// create object through the PaioInstance (or PosixInterface) interface
 Context context_obj = 
-        posix_instance.build_context_object (
+        paio_instance.build_context_object (
                 workflow_id, 
                 static_cast<int> (PAIO_GENERAL::foreground), 
                 static_cast<int> (PAIO_GENERAL::high_priority),
@@ -119,9 +130,13 @@ Context context_obj {
 };
 ```
 
-<b>3a. Enforce requests through PaioInstance :: Enforcing without I/O content</b>
+<b>3a. Enforce requests through PaioInstance</b>
 
-Depending on the I/O mechanism to be employed over I/O requests ...
+Depending on the policies and I/O mechanism to be employed, PAIO can enforce requests by only using `context objects`.
+While data transformations are content-specific (*i.e.,* directly applicable over the request's content) such as encryption, compression, and deduplication, performance control mechanisms such as token-buckets and I/O schedulers, only require specific request's metadata to be enforced (*e.g.,* request type, size, priority).
+As such, to avoid unnecessary overhead to the system execution, upon the submission of requests to the stage, PAIO allows for the request's content to be copied to the stage's execution path only when necessary.
+
+<b>Enforcing without I/O content</b>
 
 ```cpp
 // create Result object
@@ -133,7 +148,7 @@ paio_instance.enforce_request (context_obj, result_obj);
 ssize_t bytes_written = ::write (fd, buffer, buffer_size);
 ```
 
-<b>3b. Enforce requests through PaioInstance :: Enforcing with I/O content</b>
+<b>Enforcing with I/O content</b>
 
 ```cpp
 // create Result object
