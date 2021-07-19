@@ -53,7 +53,7 @@ Here, the `context object` is generated and submitted alongside the request to t
 After enforcing the request, the original data path execution is resumed.
 
 ```cpp
-// Constructors
+// constructors
 PaioInstance ();
 PaioInstance (std::shared_ptr<PaioStage> paio_stage_ptr);
 PaioInstance (std::shared_ptr<PaioStage> paio_stage_ptr, const long& workflow_id);
@@ -71,7 +71,7 @@ void enforce_request (const Context& context, const void* buffer, const ssize_t&
 #### Instance interfaces
 PAIO implements several interfaces to ease the integration with different I/O layers.
 Currently, it provides:
-* `PaioInstance` provides the main interface for integrating PAIO in an I/O layer.
+* `PaioInstance` provides the main interface for integrating PAIO in an I/O layer. See 
 * `PosixLayer` provides a PAIO-enabled POSIX interface. For each POSIX call, it provides two variations: the original POSIX header, where the `context object` and the `enforce_request` call are made transparently; and a PAIO-POSIX header that extends the original header by introducing `const Context&` as an additional argument, which defines the `context object` to be used.
 * `KvsLayer` provides a PAIO-enabled Key-Value Store interface. Similarly to `PosixInterface`, for each KVS call, it provides two variations: the original KVS header and the PAIO-KVS one.
 
@@ -157,6 +157,7 @@ Result result_obj {};
 // use this call if the enforcement will change the original I/O (encryption, compression, caching)
 paio_instance.enforce_request (context_obj, buffer, size, result_obj);
 
+// perform write request
 ssize_t bytes_written = 0;
 if (result_obj.get_result_status () == ResultStatus::success) {
     bytes_written = ::write (fd, result_obj.get_content (), result_obj.get_content_size ());
@@ -168,6 +169,7 @@ if (result_obj.get_result_status () == ResultStatus::success) {
 <b>3c. Enforce requests through the PosixLayer</b>
 
 ```cpp
+// repalce POSIX write request for the PAIO-enabled one
 // ssize_t bytes_written = ::write (fd, buffer, size); 
 
 // enforce request through the regular POSIX write call
