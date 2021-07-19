@@ -14,8 +14,8 @@
 * [[Noop | Noop]]
 
 '''Interfaces'''
-* [[Main-interface | PAIO instance interface]]
-* [[POSIX-interface | POSIX interface]]
+* [[PaioInstance-interface | PaioInstance interface]]
+* [[PosixLayer-interface | PosixLayer interface]]
 
 '''Integrating PAIO'''
 * [[RocksDB-integration | RocksDB integration]]
