@@ -1,7 +1,7 @@
 PAIO implements a token-bucket I/O mechanism whose goals is to **d**ynamically **r**ate **l**imit I/O requests (DRL).
 The [token-bucket](https://en.wikipedia.org/wiki/Token_bucket) mechanism controls the rate and burstiness of I/O workflows.
 The rate at which the bucket serves requests is given in tokens/s.
-The bucket is configures with a `bucket size`, which delimits the maximum token capacity, and a `refill period` that defines the period to replenish the bucket. 
+The bucket is configured with a `bucket size`, which delimits the maximum token capacity, and a `refill period` that defines the period to replenish the bucket. 
 A `initialize` routine, used on `obj_configure`, creates a bucket with an initial size and refill period.
 A `configure_rate` routine, used on `obj_configure`, changes the bucket's size according to a function between `r` (specified rate) and the refill period.
 A `configure_refill_window` routine, used on `obj_configure`, changes the bucket's refill period.
