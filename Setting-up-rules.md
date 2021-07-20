@@ -19,6 +19,8 @@ being unaltered throughout execution time.
 > **Note:** Currently, rules are set and parsed under a custom file format. As future work, rules will 
 > be defined using a more suited format (<i>e.g.,</i> YAML).
 
+***
+
 ### Creating HousekeepingRule files
 Currently, PAIO enables users to create channels and enforcement objects through Housekeeping rules.
 Each rule is made of a unique identifier (`rule-id`), the type of rule that is being submitted 
@@ -34,7 +36,9 @@ the type of rule being applied.
 I/O classification, how requests should be differentiated (either at the channel or enforcement 
   object), as well as the type and initial configurations of enforcement objects. 
 
-<b>create_channel</b>    
+
+<b>create_channel</b>
+  
 `<rule-id> create_channel <channel-id> <context-type-definition> <workflow-id> <operation-type> <operation-context>`
 
 Users can create a channel by directly specifying its rule.
@@ -66,6 +70,7 @@ I/O workflow), the `operation-type` classifier, and the `operation-context` clas
 ***
 
 <b>create_object</b>    
+
 `<rule-id> create_object <channel-id> <object-id> <context-type-definition> <operation-type> <operation-context> <object-type> <object-parameters>`
 
 Users can create an enforcement object by directly specifying its rule.
@@ -112,5 +117,5 @@ Enforcement rules are submitted to enforcement objects through the `obj_configur
 * `channel-id` is given by a numerical identifier (`long`);
 * `object-id` is given by a numerical identifier (`long`);
 * `object-type` is defined in textual format (`std::string`), containing the type of enforcement object such as `noop` or `drl`;
-* `operation-type` is defined in textual format (`std::string`), and represents the operation being applied over the enforcement object. Each enforcement object contains each own set of operations. For example, `drl` provides the `init`, `rate`, and `refill` operations.
-* `operation-configurations` is defined in numerical format (`long`), and depending on the operation type, can comprise none or several values.
+* `operation-type` is defined in textual format (`std::string`), and represents the operation being applied over the enforcement object. Each enforcement object contains each own set of operations. For example, `drl` provides the `init`, `rate`, and `refill` operations;
+* `operation-configurations` is defined in numerical format (`long`), and depending on the operation type, can comprise none, one, or several configuration values.
