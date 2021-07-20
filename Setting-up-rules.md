@@ -1,5 +1,3 @@
-# Setting up Rules
-
 In PAIO, a rule represents an action that updates the state of a data plane stage and are organized 
 in three types: 
 * <b>Housekeeping Rules.</b> Manage internal stage organization, including the creation, management, 
@@ -101,3 +99,18 @@ Currently, PAIO supports two type of objects: `Noop` (specified as `noop`) and `
 ***
 
 ### Creating EnforcementRule files
+
+Currently, PAIO enables users to change the original state of enforcement objects, at runtime, through Enforcement rules. 
+Each rule is made of a unique identifier (`rule-id`), the channel identifier (`channel-id`), the enforcement object identifier (`object-id`), the type of the enforcement object (`object-type`), the type of the operation being applied over the enforcement object (`operation-type`), and additional configurations (`rule-configurations`).
+Enforcement rules are submitted to enforcement objects through the `obj_configure` call.
+
+```
+<rule-id> <channel-id> <object-id> <object-type> <operation-type> <operation-configurations>
+```
+
+* `rule-id` is given by a numerical identifier (`uint64_t`);
+* `channel-id` is given by a numerical identifier (`long`);
+* `object-id` is given by a numerical identifier (`long`);
+* `object-type` is defined in textual format (`std::string`), containing the type of enforcement object such as `noop` or `drl`;
+* `operation-type` is defined in textual format (`std::string`), and represents the operation being applied over the enforcement object. Each enforcement object contains each own set of operations. For example, `drl` provides the `init`, `rate`, and `refill` operations.
+* `operation-configurations` is defined in numerical format (`long`), and depending on the operation type, can comprise none or several values.
