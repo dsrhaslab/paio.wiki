@@ -4,7 +4,7 @@
 * [[Terminology | Terminology]]
 
 '''Options'''
-* [[Setup-options | Setup options and basic tuning]]
+* [[Setup-options-and-basic-tuning | Setup options and basic tuning]]
 * [[Context-propagation-definitions | Context propagation Definitions]]
 * [[Setting-up-rules | Setting up rules]]
 
