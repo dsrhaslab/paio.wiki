@@ -1,16 +1,52 @@
+simple description of the setup options and tuning
+
+***
+
+**option_default_communication_type:**
+Defines the default communication type to be used.
+The available communication type are specified in the `CommunicationType` enum.
+* `CommunicationType::NONE` the data plane stage executes without connecting to the control plane;
+* `CommunicationType::UNIX` the data plane stage communicates with the control plane through UNIX Domain Sockets;
+* `CommunicationType::INET` the data plane stage communicates with the control plane through TCP sockets;
+* `CommunicationType::GRPC` the data plane stage communicates with the control plane through Google's Remote Procedure Calls framework (gRPC).
+
 ```cpp
 const CommunicationType option_default_communication_type = CommunicationType::NONE;
 ```
 
+***
+
+**option_default_debug_log:**
+Defines the default debug logging option.
+If enabled (`true`), `Logging::log_debug` messages will be written to `stdout`(or to a logging file); if disabled (`false`), no debug messages will be written.
+It is recommended to use this option under preliminary experiments or for debugging purposes.
+Do not use it under production environments.
+
 ```cpp
 const bool option_default_logging = false;
 ```
+
+***
+
+**option_default_housekeeping_rules_file_path:**
+Defines the path to the default `HousekeepingRule` file. 
+The default `HousekeepingRule`s will be inserted and enforced at system creation.
+
+**option_default_differentiation_rules_file_path:**
+Defines the path to the default `DifferentiationRule`s file. 
+The default `DifferentiationRule`s will be inserted at system creation, after the enforcement of `HousekeepingRule`s.
+
+**option_default_enforcement_rules_file_path:**
+Defines the path to the default `EnforcementRule`s file. 
+The default `EnforcementRule`s will be enforced at system creation, after the enforcement of `HousekeepingRule`s.
 
 ```cpp
 const std::string option_default_housekeeping_rules_file_path = /path/to/paio/files/default_housekeeping_rules_file;
 const std::string option_default_differentiation_rules_file_path = /path/to/paio/files/default_differentiation_rules_file;
 const std::string option_default_enforcement_rules_file_path = /path/to/paio/files/default_enforcement_rules_file;
 ```
+
+***
 
 ```cpp
 const std::string option_default_socket_name = "/tmp/9Lq7BNBnBycd6nxy.socket";
