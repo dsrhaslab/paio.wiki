@@ -1,4 +1,4 @@
-simple description of the setup options and tuning
+PAIO has different configuration options for defining the internal state of the data plane stage, including communication, default rules, channel specification, and more.
 
 ***
 
