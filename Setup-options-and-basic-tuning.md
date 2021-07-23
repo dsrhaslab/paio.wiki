@@ -33,7 +33,7 @@ Defines the path to the default `HousekeepingRule` file.
 The default `HousekeepingRule`s will be inserted and enforced at system creation.
 
 ```cpp
-const std::string option_default_housekeeping_rules_file_path = /path/to/paio/files/default_housekeeping_rules_file;
+const boost::filesystem::path option_default_housekeeping_rules_file_path = /path/to/paio/files/default_housekeeping_rules_file;
 ```
 
 **option_default_differentiation_rules_file_path:**
@@ -41,7 +41,7 @@ Defines the path to the default `DifferentiationRule`s file.
 The default `DifferentiationRule`s will be inserted at system creation, after the enforcement of `HousekeepingRule`s.
 
 ```cpp
-const std::string option_default_differentiation_rules_file_path = /path/to/paio/files/default_differentiation_rules_file;
+const boost::filesystem::path option_default_differentiation_rules_file_path = /path/to/paio/files/default_differentiation_rules_file;
 ```
 
 **option_default_enforcement_rules_file_path:**
@@ -49,7 +49,7 @@ Defines the path to the default `EnforcementRule`s file.
 The default `EnforcementRule`s will be enforced at system creation, after the enforcement of `HousekeepingRule`s.
 
 ```cpp
-const std::string option_default_enforcement_rules_file_path = /path/to/paio/files/default_enforcement_rules_file;
+const boost::filesystem::path option_default_enforcement_rules_file_path = /path/to/paio/files/default_enforcement_rules_file;
 ```
 
 ***
@@ -95,7 +95,7 @@ const bool option_execute_rule_on_receive = true;
 Default hashing scheme to be used in I/O differentiation, namely channel and enforcement object differentiation.
 
 ```cpp
-const HashingScheme option_default_hashing_algorithm_ = HashingScheme::MurmurHash_x86_32;
+const HashingScheme option_default_hashing_algorithm = HashingScheme::MurmurHash_x86_32;
 ```
 
 ***
