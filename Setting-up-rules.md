@@ -117,5 +117,5 @@ Enforcement rules are submitted to enforcement objects through the `obj_configur
 * `channel-id` is given by a numerical identifier (`long`);
 * `object-id` is given by a numerical identifier (`long`);
 * `object-type` is defined in textual format (`std::string`), containing the type of enforcement object such as `noop` or `drl`;
-* `operation-type` is defined in textual format (`std::string`), and represents the operation being applied over the enforcement object. Each enforcement object contains each own set of operations. For example, `drl` provides the `init`, `rate`, and `refill` operations;
+* `operation-type` is defined in textual format (`std::string`), and represents the operation being applied over the enforcement object. Each enforcement object contains its own set of operations. For example, `drl` provides the `init`, `rate`, and `refill` operations;
 * `operation-configurations` is defined in numerical format (`long`), and depending on the operation type, can comprise none, one, or several configuration values.
